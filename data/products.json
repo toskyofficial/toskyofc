@@ -1,0 +1,101 @@
+{
+  "branding": {
+    "storeName": "toskystore",
+    "logoUrl": "assets/logo-icon.jpg",
+    "heroBannerUrl": "assets/hero-banner.jpg",
+    "introPosterUrl": "assets/intro-poster.jpg",
+    "bioAvatarUrl": "assets/logo-avatar.jpg"
+  },
+  "promo": {
+    "active": true,
+    "badge": "FLASH SALE",
+    "text": "Bundle Website Custom + Logo Brand — Hemat 25%"
+  },
+  "categories": ["Website", "Desain", "Tools", "Bundle"],
+  "panelFee": 2000,
+  "plans": [
+    { "id": "1gb", "label": "1GB", "price": 1500, "needsFee": false },
+    { "id": "2gb", "label": "2GB", "price": 2000, "needsFee": false },
+    { "id": "3gb", "label": "3GB", "price": 2500, "needsFee": false },
+    { "id": "4gb", "label": "4GB", "price": 3000, "needsFee": false },
+    { "id": "5gb", "label": "5GB", "price": 4000, "needsFee": true },
+    { "id": "6gb", "label": "6GB", "price": 4500, "needsFee": true },
+    { "id": "7gb", "label": "7GB", "price": 5000, "needsFee": true },
+    { "id": "8gb", "label": "8GB", "price": 5500, "needsFee": true },
+    { "id": "9gb", "label": "9GB", "price": 6000, "needsFee": true },
+    { "id": "10gb", "label": "10GB", "price": 6500, "needsFee": true },
+    { "id": "unli", "label": "Unlimited", "price": 8000, "needsFee": true }
+  ],
+  "products": [
+    {
+      "id": "p6",
+      "cat": "Tools",
+      "name": "Tosky Player V5 Studio",
+      "desc": "Web remix video & visualizer musik dengan pilihan paket token.",
+      "price": 5000,
+      "old": 0,
+      "photo": "",
+      "stocks": [],
+      "variants": [
+        { "id": "v50", "label": "50 Token", "price": 5000, "stocks": ["TP50-001", "TP50-002", "TP50-003", "TP50-004", "TP50-005"] },
+        { "id": "v100", "label": "100 Token", "price": 10000, "stocks": ["TP100-01", "TP100-02", "TP100-03", "TP100-04", "TP100-05", "TP100-06", "TP100-07", "TP100-08", "TP100-09", "TP100-10"] },
+        { "id": "v200", "label": "200 Token", "price": 20000, "stocks": ["TP200-01", "TP200-02", "TP200-03", "TP200-04", "TP200-05", "TP200-06", "TP200-07", "TP200-08", "TP200-09", "TP200-10", "TP200-11", "TP200-12", "TP200-13", "TP200-14", "TP200-15", "TP200-16", "TP200-17", "TP200-18", "TP200-19", "TP200-20"] }
+      ]
+    },
+    {
+      "id": "p1",
+      "cat": "Website",
+      "name": "Website Custom Multi-File",
+      "desc": "Pembuatan website toko digital responsif siap online lengkap dengan panduan.",
+      "price": 95000,
+      "old": 120000,
+      "photo": "",
+      "stocks": ["SLOT-WEB-001", "SLOT-WEB-002"],
+      "variants": []
+    },
+    {
+      "id": "p2",
+      "cat": "Bundle",
+      "name": "Bundle Web + Logo Brand",
+      "desc": "Paket hemat toko digital custom ditambah logo brand HD.",
+      "price": 110000,
+      "old": 145000,
+      "photo": "",
+      "stocks": ["BUNDLE-TSK-01"],
+      "variants": []
+    },
+    {
+      "id": "p3",
+      "cat": "Website",
+      "name": "OPEN MURWEB BASE",
+      "desc": "Koleksi base HTML responsif Branch Index beserta panduan pemasangan.",
+      "price": 25000,
+      "old": 0,
+      "photo": "",
+      "stocks": ["BASE-HTML-A1", "BASE-HTML-B2"],
+      "variants": []
+    },
+    {
+      "id": "p4",
+      "cat": "Desain",
+      "name": "Logo & Banner Editorial",
+      "desc": "Identitas visual tajam untuk WhatsApp, TikTok, dan header toko.",
+      "price": 20000,
+      "old": 0,
+      "photo": "",
+      "stocks": [],
+      "variants": []
+    },
+    {
+      "id": "p5",
+      "cat": "Tools",
+      "name": "Config Mini",
+      "desc": "Contoh produk digital minimal Rp 100 dengan pengiriman stok otomatis.",
+      "price": 100,
+      "old": 0,
+      "photo": "",
+      "stocks": ["ITEM-100-01", "ITEM-100-02"],
+      "variants": []
+    }
+  ]
+}
