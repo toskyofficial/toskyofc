@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Panel Pterodactyl — toskystore</title>
+  <link rel="icon" href="assets/logo-icon.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="section">
+    <div class="container" style="max-width:760px;">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Pterodactyl Panel</span>
+          <h1 class="section-title">Create Panel</h1>
+        </div>
+        <span class="tag-orange" id="panelFeeTag">FEE 5GB–UNLI: Rp 2.000</span>
+      </div>
+
+      <!-- Top Stats (29360.jpg order) -->
+      <div class="hero-stats" style="margin:0 0 16px;">
+        <div class="stat-box"><strong id="srvTotal">0</strong><span>Total Server</span></div>
+        <div class="stat-box"><strong id="srvAktif">0</strong><span>Aktif</span></div>
+        <div class="stat-box"><strong id="srvSusp">0</strong><span>Suspended</span></div>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="tabs" style="margin-bottom:16px;">
+        <button type="button" class="tab-btn active" id="tabCreateBtn">Buat Panel</button>
+        <button type="button" class="tab-btn" id="tabListBtn">Daftar Server</button>
+      </div>
+
+      <!-- Create Form -->
+      <div class="card" id="createWrap">
+        <div class="p-top">
+          <strong style="font-size:1.05rem; font-weight:900;">Detail Akun &amp; Server</strong>
+          <span class="tag-dark" id="panelRoleTag">ROLE: PEMBELI</span>
+        </div>
+
+        <form id="panelForm" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label class="field-label" for="pUser">Username</label>
+            <input id="pUser" class="input" placeholder="contoh: tosky01" required maxlength="24">
+          </div>
+          <div>
+            <label class="field-label" for="pEmail">Email <small>opsional</small></label>
+            <input id="pEmail" class="input" type="email" placeholder="otomatis jika kosong">
+          </div>
+          <div>
+            <label class="field-label" for="pName">Nama Server <small>opsional</small></label>
+            <input id="pName" class="input" placeholder="otomatis jika kosong">
+          </div>
+          <div>
+            <label class="field-label" for="pPass">Password <small>kosong = acak aman</small></label>
+            <div class="pw-row">
+              <input id="pPass" class="input" type="password" placeholder="otomatis digenerate">
+              <button type="button" class="btn btn-white btn-sm" id="btnTogglePw">Lihat</button>
+              <button type="button" class="btn btn-dark btn-sm" id="btnRandPw">Acak</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Location</label>
+            <div class="chip-row" id="locChips">
+              <button type="button" class="chip" data-loc="Auto Location" aria-pressed="true">Auto Location</button>
+              <button type="button" class="chip" data-loc="Singapore SG-1" aria-pressed="false">Singapore SG-1</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Nest</label>
+            <div class="chip-row" id="nestChips">
+              <button type="button" class="chip" data-nest="BOT WA TELE" aria-pressed="true">BOT WA TELE</button>
+              <button type="button" class="chip" data-nest="NODEJS WEB" aria-pressed="false">NODEJS WEB</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Egg / Runtime</label>
+            <div class="chip-row" id="eggChips">
+              <button type="button" class="chip" data-egg="EggYogzStore" aria-pressed="true">EggYogzStore</button>
+              <button type="button" class="chip" data-egg="NodeJS 20" aria-pressed="false">NodeJS 20</button>
+              <button type="button" class="chip" data-egg="Python 3.11" aria-pressed="false">Python 3.11</button>
+            </div>
+          </div>
+
+          <div style="border-top:2.5px solid var(--ink); padding-top:12px;">
+            <div class="p-top" style="margin-bottom:8px;">
+              <strong style="font-size:0.95rem; font-weight:900;">Pilih Paket Resource</strong>
+              <span class="tag-orange" id="selPlanTag">1GB</span>
+            </div>
+            <div class="plan-grid" id="planGrid"></div>
+          </div>
+
+          <div id="rolePriceWrap" style="display:none; border:2px solid var(--ink); background:var(--tint); padding:10px;">
+            <label class="field-label" for="roleSellPrice">Harga Jual Role (wajib di atas harga dasar)</label>
+            <input id="roleSellPrice" class="input" type="number" min="100" step="100">
+            <div class="err-text" id="rolePriceErr">Harga jual harus lebih tinggi dari harga dasar admin.</div>
+          </div>
+
+          <div id="panelNoteBox" style="border:2px solid var(--ink); background:var(--bg); padding:10px; font-size:0.82rem;"></div>
+
+          <button type="submit" class="btn btn-orange" id="btnCreatePanel" style="width:100%;">Create Panel</button>
+        </form>
+      </div>
+
+      <!-- Server List -->
+      <div class="card" id="listWrap" style="display:none;">
+        <strong style="font-size:1.05rem; font-weight:900;">Daftar Server Aktif</strong>
+        <div class="item-stack" id="serverList"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Locked QRIS Modal (ONLY Batal Beli Panel closes without paying) -->
+  <div class="modal-backdrop" id="panelQrModal" data-open="false" role="dialog" aria-modal="true" style="z-index:95;">
+    <div class="modal-card">
+      <div class="p-top">
+        <span class="tag-dark" id="pqTrxId">ID: -</span>
+        <span class="tag-orange">MENUNGGU</span>
+      </div>
+      <h3 style="font-size:1.08rem; font-weight:900;">Selesaikan Pembayaran QRIS</h3>
+      <div class="qris-box">
+        <img id="pqImg" class="qris-img" alt="QRIS Pembayaran" style="display:none;">
+        <div class="qris-matrix" id="pqMatrix"></div>
+        <strong id="pqAmount" style="font-family:var(--mono); font-size:1.2rem;">Rp 0</strong>
+        <span id="pqHint" style="font-family:var(--mono); font-size:0.7rem; text-align:center; color:var(--muted);">Scan QRIS di atas — status dicek otomatis.</span>
+      </div>
+      <button type="button" class="btn btn-orange" id="pqCheckBtn" style="width:100%;">Cek Status Pembayaran</button>
+      <button type="button" class="btn btn-danger btn-sm" id="pqCancelBtn" style="width:100%;">Batal Beli Panel</button>
+    </div>
+  </div>
+
+  <!-- One-time Data Panel Popup -->
+  <div class="modal-backdrop" id="panelDataModal" data-open="false" role="dialog" aria-modal="true" style="z-index:100;">
+    <div class="modal-card">
+      <div class="p-top">
+        <h3 style="font-size:1.05rem; font-weight:900;">Data Panel Siap</h3>
+        <span class="tag-orange">1× POPUP</span>
+      </div>
+      <p style="font-family:var(--mono); font-size:0.74rem; color:var(--muted);">Salin sekarang — cadangan tetap tersimpan di Riwayat.</p>
+      <pre id="panelDataPre" style="border:2px solid var(--ink); background:var(--tint); padding:12px; font-family:var(--mono); font-size:0.76rem; line-height:1.55; white-space:pre-wrap; word-break:break-word;"></pre>
+      <button type="button" class="btn btn-orange" id="copyAllPanelBtn" style="width:100%;">Salin Semua Data Panel</button>
+      <button type="button" class="btn btn-white btn-sm" id="closePanelDataBtn" style="width:100%;">Tutup &amp; Lanjut Ulasan</button>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    TSK.initStore(function () {
+      TSK.buildChrome('panel');
+      var plans = TSK.getPlans();
+      var fee = TSK.getFee();
+      var sess = TSK.getSession();
+      var role = (sess && sess.role) || 'member';
+      var isRole = ['reseller', 'partner', 'ceo', 'owner', 'admin'].indexOf(role) !== -1;
+
+      var selPlan = plans[0];
+      var selLoc = 'Auto Location';
+      var selNest = 'BOT WA TELE';
+      var selEgg = 'EggYogzStore';
+      var activeTrx = null;
+      var pollTimer = null;
+      var lastPanelText = '';
+      var pendingOrderMeta = null;
+
+      function randPass() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        var s = 'TSK-';
+        for (var i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+        return s;
+      }
+      function buildMatrix(el) {
+        var html = '';
+        for (var i = 0; i < 81; i++) {
+          var on = ((i % 9 < 3 && Math.floor(i / 9) < 3) || (i % 9 > 5 && Math.floor(i / 9) < 3) || (i % 9 < 3 && Math.floor(i / 9) > 5) || Math.random() > 0.48);
+          html += '<div class="qris-cell' + (on ? ' on' : '') + '"></div>';
+        }
+        el.innerHTML = html;
+      }
+      function renderServers() {
+        var list = TSK.getServers();
+        document.getElementById('srvTotal').textContent = list.length;
+        document.getElementById('srvAktif').textContent = list.filter(function (s) { return s.status === 'AKTIF'; }).length;
+        document.getElementById('srvSusp').textContent = list.filter(function (s) { return s.status !== 'AKTIF'; }).length;
+        document.getElementById('serverList').innerHTML = list.length
+          ? list.map(function (s) {
+              return '<div class="item-card"><div class="item-head"><strong>' + TSK.esc(s.name) + '</strong><span class="tag-dark">' + TSK.esc(s.status) + '</span></div>' +
+                '<div style="font-family:var(--mono); font-size:0.74rem;">User: ' + TSK.esc(s.user) + ' · ' + TSK.esc(s.ram) + ' · ' + TSK.esc(s.egg) + ' · ' + TSK.esc(s.loc) + '</div></div>';
+            }).join('')
+          : '<div class="item-card" style="text-align:center; color:var(--muted);">Belum ada server yang dibuat.</div>';
+      }
+      function renderPlans() {
+        document.getElementById('panelFeeTag').textContent = 'FEE 5GB–UNLI: ' + TSK.rp(fee);
+        document.getElementById('panelRoleTag').textContent = 'ROLE: ' + (isRole ? role.toUpperCase() : 'PEMBELI');
+        document.getElementById('selPlanTag').textContent = selPlan.label;
+        document.getElementById('planGrid').innerHTML = plans.map(function (pl) {
+          var badge = isRole ? '<span class="plan-fee">' + (pl.needsFee ? '+ Fee Admin' : 'Bebas Fee') + '</span>' : '';
+          return '<button type="button" class="plan-btn" data-plan="' + pl.id + '" aria-pressed="' + (pl.id === selPlan.id ? 'true' : 'false') + '">' +
+            '<strong>' + pl.label + '</strong><span>' + TSK.rp(pl.price) + '</span>' + badge + '</button>';
+        }).join('');
+
+        var rw = document.getElementById('rolePriceWrap');
+        var note = document.getElementById('panelNoteBox');
+        var btn = document.getElementById('btnCreatePanel');
+        var payAmt = isRole ? (selPlan.needsFee ? fee : 0) : selPlan.price;
+
+        if (isRole) {
+          rw.style.display = 'block';
+          document.getElementById('roleSellPrice').value = selPlan.price + 1000;
+          note.innerHTML = selPlan.needsFee
+            ? '<strong>Role ' + role.toUpperCase() + ':</strong> 1× create dikenakan Fee Admin <strong>' + TSK.rp(fee) + '</strong> lewat QRIS.'
+            : '<strong>Role ' + role.toUpperCase() + ':</strong> Paket 1GB–4GB bebas fee admin.';
+          btn.textContent = selPlan.needsFee ? 'Create Panel ' + selPlan.label + ' (Fee ' + TSK.rp(fee) + ')' : 'Create Panel ' + selPlan.label + ' (Bebas Fee)';
+        } else {
+          rw.style.display = 'none';
+          note.innerHTML = '<strong>Pembeli:</strong> Setelah klik Create Panel, selesaikan pembayaran <strong>' + TSK.rp(payAmt) + '</strong> lewat popup QRIS.';
+          btn.textContent = 'Create Panel ' + selPlan.label + ' (' + TSK.rp(payAmt) + ')';
+        }
+      }
+
+      // Tabs
+      document.getElementById('tabCreateBtn').addEventListener('click', function () {
+        this.classList.add('active'); document.getElementById('tabListBtn').classList.remove('active');
+        document.getElementById('createWrap').style.display = 'flex'; document.getElementById('listWrap').style.display = 'none';
+      });
+      document.getElementById('tabListBtn').addEventListener('click', function () {
+        this.classList.add('active'); document.getElementById('tabCreateBtn').classList.remove('active');
+        document.getElementById('createWrap').style.display = 'none'; document.getElementById('listWrap').style.display = 'flex';
+      });
+
+      // Password helpers
+      document.getElementById('btnTogglePw').addEventListener('click', function () {
+        var inp = document.getElementById('pPass');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        this.textContent = inp.type === 'password' ? 'Lihat' : 'Tutup';
+      });
+      document.getElementById('btnRandPw').addEventListener('click', function () {
+        var inp = document.getElementById('pPass');
+        inp.value = randPass();
+        inp.type = 'text';
+        document.getElementById('btnTogglePw').textContent = 'Tutup';
+      });
+
+      // Chip selectors
+      document.getElementById('locChips').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-loc]'); if (!b) return;
+        selLoc = b.getAttribute('data-loc');
+        this.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+      document.getElementById('nestChips').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-nest]'); if (!b) return;
+        selNest = b.getAttribute('data-nest');
+        this.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+      document.getElementById('eggChips').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-egg]'); if (!b) return;
+        selEgg = b.getAttribute('data-egg');
+        this.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+      document.getElementById('planGrid').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-plan]'); if (!b) return;
+        selPlan = plans.find(function (x) { return x.id === b.getAttribute('data-plan'); }) || selPlan;
+        renderPlans();
+      });
+
+      function finalizePanelCreation(trxId, paidAmt) {
+        var user = document.getElementById('pUser').value.trim();
+        var email = document.getElementById('pEmail').value.trim() || (user + '@toskystore.id');
+        var srv = document.getElementById('pName').value.trim() || (user + '-' + selPlan.id);
+        var pw = document.getElementById('pPass').value.trim() || randPass();
+
+        var servers = TSK.getServers();
+        servers.unshift({ name: srv, user: user, ram: selPlan.label, egg: selEgg, loc: selLoc, status: 'AKTIF' });
+        TSK.lsSet(TSK.KEYS.servers, servers);
+        renderServers();
+
+        lastPanelText = 'DATA PANEL TOSKYSTORE\n' +
+          'ID Transaksi: ' + trxId + '\n' +
+          'Server: ' + srv + ' (' + selPlan.label + ')\n' +
+          'Username: ' + user + '\n' +
+          'Email: ' + email + '\n' +
+          'Password: ' + pw + '\n' +
+          'Location: ' + selLoc + '\n' +
+          'Nest: ' + selNest + '\n' +
+          'Egg: ' + selEgg;
+
+        var hist = TSK.getHistory();
+        hist.unshift({
+          id: trxId,
+          type: 'PANEL',
+          productId: 'panel',
+          title: 'Panel ' + selPlan.label + ' (' + srv + ')',
+          amount: paidAmt,
+          status: 'PAID',
+          detail: 'User: ' + user + ' · Pass: ' + pw,
+          copyText: lastPanelText,
+          time: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+        });
+        TSK.lsSet(TSK.KEYS.history, hist);
+        TSK.buildChrome('panel');
+
+        pendingOrderMeta = { id: trxId, title: 'Panel ' + selPlan.label + ' (' + srv + ')', productId: 'panel' };
+        document.getElementById('panelDataPre').textContent = lastPanelText;
+        document.getElementById('panelQrModal').setAttribute('data-open', 'false');
+        document.getElementById('panelDataModal').setAttribute('data-open', 'true');
+      }
+
+      document.getElementById('panelForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isRole) {
+          var sell = parseInt(document.getElementById('roleSellPrice').value, 10) || 0;
+          if (sell <= selPlan.price) {
+            document.getElementById('rolePriceErr').style.display = 'block';
+            return;
+          }
+          document.getElementById('rolePriceErr').style.display = 'none';
+        }
+        var needPay = !isRole || selPlan.needsFee;
+        var payAmt = isRole ? (selPlan.needsFee ? fee : 0) : selPlan.price;
+        if (!needPay) {
+          finalizePanelCreation('ROLE-' + Date.now(), 0);
+          return;
+        }
+
+        var orderId = 'PNL-' + Date.now();
+        activeTrx = { order_id: orderId, idtrx: orderId, amount: payAmt };
+        document.getElementById('pqTrxId').textContent = 'ID: ' + orderId;
+        document.getElementById('pqAmount').textContent = TSK.rp(payAmt);
+        document.getElementById('pqImg').style.display = 'none';
+        document.getElementById('pqMatrix').style.display = 'grid';
+        buildMatrix(document.getElementById('pqMatrix'));
+        document.getElementById('panelQrModal').setAttribute('data-open', 'true');
+
+        try {
+          var res = await TSK.apiTrx('create', { amount: payAmt, order_id: orderId, note: 'Create Panel ' + selPlan.label });
+          if (res.transaction) {
+            activeTrx.idtrx = res.transaction.idtrx || orderId;
+            document.getElementById('pqTrxId').textContent = 'ID: ' + activeTrx.idtrx;
+            if (res.transaction.amount_to_pay) document.getElementById('pqAmount').textContent = TSK.rp(res.transaction.amount_to_pay);
+            if (res.transaction.qris_url) {
+              document.getElementById('pqImg').src = res.transaction.qris_url;
+              document.getElementById('pqImg').style.display = 'block';
+              document.getElementById('pqMatrix').style.display = 'none';
+            }
+          }
+        } catch (err) {
+          document.getElementById('pqHint').textContent = err.message + ' (atur env Vercel untuk QRIS live).';
+        }
+      });
+
+      document.getElementById('pqCheckBtn').addEventListener('click', async function () {
+        if (!activeTrx) return;
+        try {
+          var res = await TSK.apiTrx('status', { idtrx: activeTrx.idtrx, order_id: activeTrx.order_id });
+          var st = (res.transaction && res.transaction.payment_status) || '';
+          if (String(st).toLowerCase() === 'paid') {
+            finalizePanelCreation(activeTrx.idtrx, activeTrx.amount);
+          } else {
+            TSK.toast('Status masih: ' + (st || 'pending'));
+          }
+        } catch (err) {
+          TSK.toast(err.message);
+        }
+      });
+
+      document.getElementById('pqCancelBtn').addEventListener('click', async function () {
+        clearInterval(pollTimer);
+        if (activeTrx) {
+          try { await TSK.apiTrx('cancel', { idtrx: activeTrx.idtrx, order_id: activeTrx.order_id, reason: 'Dibatalkan pembeli' }); } catch (e) {}
+        }
+        activeTrx = null;
+        document.getElementById('panelQrModal').setAttribute('data-open', 'false');
+        TSK.toast('Pembelian panel dibatalkan');
+      });
+
+      document.getElementById('copyAllPanelBtn').addEventListener('click', function () {
+        TSK.copyText(lastPanelText, 'Semua data panel tersalin!');
+      });
+      document.getElementById('closePanelDataBtn').addEventListener('click', function () {
+        document.getElementById('panelDataModal').setAttribute('data-open', 'false');
+        if (pendingOrderMeta) {
+          TSK.openReviewModal(pendingOrderMeta.id, pendingOrderMeta.title, pendingOrderMeta.productId, function () {
+            window.location.href = 'riwayat.html';
+          });
+        }
+      });
+
+      renderServers();
+      renderPlans();
+    });
+  </script>
+</body>
+</html>
