@@ -10,7 +10,22 @@
 <body>
   <header class="site-header" id="siteHeader"></header>
 
-  <main class="section">
+  <!-- Security Gate (shown until Supabase verifies role === 'admin') -->
+  <section class="section" id="adminGate">
+    <div class="container" style="max-width:460px;">
+      <div class="card">
+        <span class="tag-orange" style="align-self:flex-start;">PROTEKSI ADMIN</span>
+        <h1 class="section-title" id="gateTitle">Memeriksa Akses...</h1>
+        <p class="p-desc" id="gateMsg">Sedang memverifikasi sesi akun admin kamu secara aman.</p>
+        <div class="cta-row" id="gateActions" style="display:none;">
+          <a class="btn btn-orange btn-sm" href="login.html?next=admin.html">Login Akun Admin</a>
+          <a class="btn btn-white btn-sm" href="index.html">Kembali ke Toko</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="section" id="adminMain" style="display:none;">
     <div class="container">
       <div class="section-head">
         <div>
@@ -20,6 +35,7 @@
         <div class="cta-row">
           <button type="button" class="btn btn-dark btn-sm" id="btnExportJson">Export JSON</button>
           <a class="btn btn-white btn-sm" href="index.html">← Lihat Toko</a>
+          <button type="button" class="btn btn-danger btn-sm" id="admLogoutBtn">Keluar</button>
         </div>
       </div>
 
@@ -117,11 +133,36 @@
   <footer class="site-footer" id="siteFooter"></footer>
   <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/auth.js"></script>
   <script>
     TSK.initStore(function () {
       TSK.buildChrome('admin');
+      TSKAuth.requireAdmin(
+        function (profile) {
+          document.getElementById('adminGate').style.display = 'none';
+          document.getElementById('adminMain').style.display = 'block';
+          var lo = document.getElementById('admLogoutBtn');
+          if (lo) lo.addEventListener('click', async function () {
+            await TSKAuth.signOut();
+            window.location.href = 'login.html';
+          });
+          initAdminPanel(profile);
+        },
+        function (code, msg) {
+          document.getElementById('gateTitle').textContent = code === 'forbidden' ? 'Akses Ditolak' : 'Akses Dikunci';
+          document.getElementById('gateMsg').textContent = msg;
+          document.getElementById('gateActions').style.display = 'flex';
+          if (code === 'unauth' || code === 'forbidden') {
+            setTimeout(function () {
+              window.location.href = code === 'unauth' ? 'login.html?next=admin.html' : 'index.html';
+            }, 1400);
+          }
+        }
+      );
+      function initAdminPanel() {
       var selCat = TSK.getCategories()[0] || 'Umum';
       var admVars = [];
       var photoData = '';
@@ -348,7 +389,8 @@
         this.style.display = 'none'; renderVars();
       });
 
-      renderCats(); renderVars(); renderBrandAndPromo(); renderPlans(); renderProds(); renderReviews();
+        renderCats(); renderVars(); renderBrandAndPromo(); renderPlans(); renderProds(); renderReviews();
+      }
     });
   </script>
 </body>
