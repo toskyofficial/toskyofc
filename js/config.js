@@ -10,5 +10,5 @@ window.TOSKY_CONFIG = {
   waGroupFamily: 'https://chat.whatsapp.com/FG1cPi8iFXJADqAmYbYpEQ?s=cl&p=a&iam=2',
   // Isi saat mengaktifkan Supabase Auth & Database:
   supabaseUrl: 'https://nrhxigegemsifsivathb.supabase.co',
-  supabaseAnonKey: 'sb_publishable_GqsyKPk4tuD9c8zp7FxAAA_qQ7jxBsc'
+  supabaseAnonKey: 'sb_publishable_cgQ90qihqshs8XVaIvRcvw_MDVTOzt7'
 };
