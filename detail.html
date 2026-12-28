@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail Produk — toskystore</title>
+  <link rel="icon" href="assets/logo-icon.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="section">
+    <div class="container">
+      <a class="btn btn-white btn-sm" href="katalog.html" style="margin-bottom:16px;">← Kembali</a>
+      <div class="split-2">
+        <div class="card">
+          <img id="detImg" class="p-thumb" alt="" style="display:none;">
+          <div class="p-top">
+            <span class="tag-orange" id="detCat">PRODUK</span>
+            <span class="tag-dark" id="detStock">STOK: 0</span>
+          </div>
+          <h1 class="section-title" id="detTitle">Produk</h1>
+          <p class="p-desc" id="detDesc"></p>
+          <div id="detVarWrap" style="display:none;">
+            <span class="kicker">Pilih Varian</span>
+            <div class="variant-grid" id="detVarGrid"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; padding:12px 0; border-top:2px solid var(--ink); border-bottom:2px solid var(--ink);">
+            <span class="kicker">Harga</span>
+            <strong id="detPrice" style="font-family:var(--mono); font-size:1.35rem;">Rp 0</strong>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-orange" id="detBuyBtn" href="checkout.html">Lanjut Checkout</a>
+            <button type="button" class="btn btn-white" id="detWishBtn">Wishlist</button>
+          </div>
+        </div>
+
+        <div class="card card-tint">
+          <span class="kicker">Informasi Layanan</span>
+          <table class="spec-table">
+            <tr><td>Stok Ready</td><td>Otomatis di web / Admin WA</td></tr>
+            <tr><td>Stok Habis</td><td>Dibantu langsung Admin WA</td></tr>
+            <tr><td>Dukungan</td><td>24 jam setiap hari</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="p-top" style="flex-wrap:wrap;">
+          <div>
+            <span class="kicker">Penilaian Pembeli</span>
+            <strong style="font-size:1.05rem; font-weight:900; display:block;">Ulasan Produk Ini</strong>
+          </div>
+          <span class="tag-dark" id="detRevSum">BELUM ADA ULASAN</span>
+        </div>
+        <div class="review-grid" id="detRevList" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    TSK.initStore(function () {
+      TSK.buildChrome('katalog');
+      var params = new URLSearchParams(window.location.search);
+      var prods = TSK.getProducts();
+      var p = prods.find(function (x) { return x.id === params.get('id'); }) || prods[0];
+      if (!p) { document.getElementById('detTitle').textContent = 'Produk tidak ditemukan'; return; }
+
+      var selVar = TSK.hasVariants(p) ? p.variants[0] : null;
+      function render() {
+        var img = document.getElementById('detImg');
+        if (p.photo) { img.src = p.photo; img.alt = p.name; img.style.display = 'block'; }
+        document.getElementById('detCat').textContent = p.cat;
+        document.getElementById('detTitle').textContent = p.name;
+        document.getElementById('detDesc').textContent = p.desc;
+        var stok = selVar ? (selVar.stocks || []).length : (p.stocks || []).length;
+        var price = selVar ? selVar.price : p.price;
+        document.getElementById('detStock').textContent = stok > 0 ? 'STOK: ' + stok : 'HABIS (WA)';
+        document.getElementById('detPrice').textContent = TSK.rp(price);
+        document.getElementById('detBuyBtn').href = 'checkout.html?id=' + encodeURIComponent(p.id) + (selVar ? '&var=' + encodeURIComponent(selVar.id) : '');
+
+        var vw = document.getElementById('detVarWrap');
+        if (TSK.hasVariants(p)) {
+          vw.style.display = 'block';
+          document.getElementById('detVarGrid').innerHTML = p.variants.map(function (v) {
+            var st = (v.stocks || []).length;
+            return '<button type="button" class="variant-btn" data-var="' + TSK.esc(v.id) + '" aria-pressed="' + (selVar && v.id === selVar.id ? 'true' : 'false') + '">' +
+              '<strong>' + TSK.esc(v.label) + '</strong><span>' + TSK.rp(v.price) + '</span>' +
+              '<small>' + (st > 0 ? 'Stok: ' + st : 'Habis (WA)') + '</small></button>';
+          }).join('');
+        }
+
+        var revs = TSK.getProductReviews(p.id, p.name);
+        var sum = document.getElementById('detRevSum');
+        var list = document.getElementById('detRevList');
+        if (!revs.length) {
+          sum.textContent = 'BELUM ADA ULASAN';
+          list.innerHTML = '<div class="review-card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Belum ada ulasan untuk produk ini.</div>';
+        } else {
+          var avg = (revs.reduce(function (s, r) { return s + r.stars; }, 0) / revs.length).toFixed(1);
+          sum.textContent = '★ ' + avg + ' / 5 · ' + revs.length + ' ULASAN';
+          list.innerHTML = revs.map(function (r) {
+            return '<div class="review-card">' +
+              '<div class="review-stars">' + '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars) + ' <strong style="color:var(--ink); text-shadow:none; font-size:0.78rem;">' + r.stars + '/5</strong></div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><strong style="font-size:0.84rem;">' + TSK.esc(r.buyer || 'Pembeli') + '</strong><span class="tag-dark">✓ TERVERIFIKASI</span></div>' +
+              '<p class="review-comment">' + TSK.esc(r.comment) + '</p>' +
+              '<div class="review-meta"><span>' + TSK.esc(r.title) + '</span><span>' + TSK.esc(r.time) + '</span></div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+      document.getElementById('detVarGrid').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-var]');
+        if (!b) return;
+        selVar = p.variants.find(function (v) { return v.id === b.getAttribute('data-var'); }) || selVar;
+        render();
+      });
+      document.getElementById('detWishBtn').addEventListener('click', function () {
+        var w = TSK.lsGet(TSK.KEYS.wishlist, {});
+        w[p.id] = !w[p.id];
+        TSK.lsSet(TSK.KEYS.wishlist, w);
+        TSK.toast(w[p.id] ? 'Disimpan ke wishlist' : 'Dihapus dari wishlist');
+      });
+      render();
+    });
+  </script>
+</body>
+</html>

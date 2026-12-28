@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalog — toskystore</title>
+  <link rel="icon" href="assets/logo-icon.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Daftar Lengkap</span>
+          <h1 class="section-title">Katalog Produk</h1>
+        </div>
+        <span class="tag-dark" id="catCount">0 PRODUK</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;">
+        <input id="searchInput" class="input" type="search" placeholder="Cari produk, kategori, atau deskripsi...">
+        <div class="chip-row" id="catalogChips"></div>
+      </div>
+      <div class="product-grid" id="catalogGrid"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    TSK.initStore(function () {
+      TSK.buildChrome('katalog');
+      var activeCat = 'Semua';
+      var q = '';
+
+      function renderChips() {
+        var cats = ['Semua'].concat(TSK.getCategories());
+        if (cats.indexOf(activeCat) === -1) activeCat = 'Semua';
+        document.getElementById('catalogChips').innerHTML = cats.map(function (c) {
+          return '<button type="button" class="chip" data-cat="' + TSK.esc(c) + '" aria-pressed="' + (c === activeCat ? 'true' : 'false') + '">' + TSK.esc(c) + '</button>';
+        }).join('');
+      }
+      function renderGrid() {
+        var list = TSK.getProducts().filter(function (p) {
+          return (activeCat === 'Semua' || p.cat === activeCat) &&
+            (!q || (p.name + ' ' + p.desc + ' ' + p.cat).toLowerCase().indexOf(q) !== -1);
+        });
+        document.getElementById('catCount').textContent = list.length + ' PRODUK';
+        document.getElementById('catalogGrid').innerHTML = list.length
+          ? list.map(TSK.cardHTML).join('')
+          : '<div class="card" style="grid-column:1/-1; text-align:center;">Produk tidak ditemukan.</div>';
+      }
+      document.getElementById('catalogChips').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cat]');
+        if (!b) return;
+        activeCat = b.getAttribute('data-cat');
+        renderChips(); renderGrid();
+      });
+      document.getElementById('searchInput').addEventListener('input', function () {
+        q = this.value.trim().toLowerCase();
+        renderGrid();
+      });
+      renderChips();
+      renderGrid();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>toskystore — Toko Digital &amp; Panel</title>
+  <link rel="icon" href="assets/logo-icon.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="tag-orange">DIGITAL STORE</span>
+          <h1 class="hero-title">
+            <span class="mask-line"><span>toskystore</span></span>
+            <span class="mask-line d2"><span class="orange-word">serba digital</span></span>
+            <span class="mask-line d2"><span>siap pakai.</span></span>
+          </h1>
+          <p class="hero-lead">Kebutuhan digital, website custom, desain, dan panel Pterodactyl dalam satu tempat. Tinggal pilih produk atau paket yang kamu butuh, proses langsung jalan.</p>
+          <div class="cta-row">
+            <a class="btn btn-orange" href="panel.html">Create Panel</a>
+            <a class="btn btn-dark" href="katalog.html">Buka Katalog</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-box"><strong>24/7</strong><span>Siap Order</span></div>
+            <div class="stat-box"><strong>INSTAN</strong><span>Proses Cepat</span></div>
+            <div class="stat-box"><strong>AMAN</strong><span>Full Support</span></div>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="hero-media-img"><img data-hero-banner src="assets/hero-banner.jpg" alt="Banner toskystore"></div>
+          <div class="hero-media-cap"><span>TOSKYSTORE // 2026</span><span>ORIGINAL</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flash-band" id="flashBand">
+      <div class="container flash-inner">
+        <div class="flash-label">
+          <span class="tag-dark" id="flashBadge">FLASH SALE</span>
+          <span id="flashText">Bundle Website Custom + Logo Brand — Hemat 25%</span>
+        </div>
+        <div class="countdown" id="flashTimer">02:14:38</div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Pilihan Toko</span>
+            <h2 class="section-title">Produk Unggulan</h2>
+          </div>
+          <a class="btn btn-white btn-sm" href="katalog.html">Semua Produk →</a>
+        </div>
+        <div class="product-grid" id="homeFeatured"></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Feedback Pembeli</span>
+            <h2 class="section-title">Ulasan Pembeli</h2>
+          </div>
+          <span class="tag-dark" id="homeRevSum">BELUM ADA ULASAN</span>
+        </div>
+        <div class="chip-row" id="homeRevChips" style="margin-bottom:12px;"></div>
+        <div class="review-grid" id="homeRevGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    TSK.initStore(function () {
+      TSK.runIntroIfNeeded();
+      TSK.buildChrome('home');
+
+      var promo = TSK.getPromo();
+      var band = document.getElementById('flashBand');
+      if (!promo.active) band.style.display = 'none';
+      document.getElementById('flashBadge').textContent = promo.badge || 'FLASH SALE';
+      document.getElementById('flashText').textContent = promo.text || '';
+
+      // Countdown timer
+      var left = 2 * 3600 + 14 * 60 + 38;
+      setInterval(function () {
+        left = left > 0 ? left - 1 : 86400;
+        var h = String(Math.floor(left / 3600)).padStart(2, '0');
+        var m = String(Math.floor((left % 3600) / 60)).padStart(2, '0');
+        var s = String(left % 60).padStart(2, '0');
+        document.getElementById('flashTimer').textContent = h + ':' + m + ':' + s;
+      }, 1000);
+
+      // Featured products (variant product prioritized so buyers see it immediately)
+      var prods = TSK.getProducts();
+      var feat = prods.filter(TSK.hasVariants).concat(prods.filter(function (x) { return !TSK.hasVariants(x); })).slice(0, 3);
+      document.getElementById('homeFeatured').innerHTML = feat.map(TSK.cardHTML).join('');
+
+      // Reviews with per-product filter chips
+      var revFilter = 'Semua';
+      function renderReviews() {
+        var reviews = TSK.getReviews();
+        var sum = document.getElementById('homeRevSum');
+        var chips = document.getElementById('homeRevChips');
+        var grid = document.getElementById('homeRevGrid');
+        if (!reviews.length) {
+          sum.textContent = 'BELUM ADA ULASAN';
+          chips.innerHTML = '';
+          grid.innerHTML = '<div class="review-card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Belum ada ulasan pembeli. Ulasan otomatis muncul setelah pembeli selesai order.</div>';
+          return;
+        }
+        var avg = (reviews.reduce(function (s, r) { return s + r.stars; }, 0) / reviews.length).toFixed(1);
+        sum.textContent = '★ ' + avg + ' / 5 · ' + reviews.length + ' ULASAN';
+
+        var keys = ['Semua'];
+        reviews.forEach(function (r) {
+          var key = r.productId === 'panel' ? 'Panel Pterodactyl' : (function () {
+            var mp = prods.find(function (x) { return x.id === r.productId; });
+            return mp ? mp.name : (r.title || '').split(' (')[0].split(' x')[0];
+          })();
+          if (key && keys.indexOf(key) === -1) keys.push(key);
+        });
+        if (keys.indexOf(revFilter) === -1) revFilter = 'Semua';
+        chips.innerHTML = keys.map(function (k) {
+          return '<button type="button" class="chip" data-rf="' + TSK.esc(k) + '" aria-pressed="' + (revFilter === k ? 'true' : 'false') + '">' + TSK.esc(k) + '</button>';
+        }).join('');
+
+        var list = reviews.filter(function (r) {
+          if (revFilter === 'Semua') return true;
+          if (revFilter === 'Panel Pterodactyl') return r.productId === 'panel';
+          var mp = prods.find(function (x) { return x.name === revFilter; });
+          return mp ? r.productId === mp.id : (r.title || '').indexOf(revFilter) === 0;
+        });
+        grid.innerHTML = list.slice(0, 9).map(function (r) {
+          var lbl = r.productId === 'panel' ? 'PANEL' : 'PRODUK';
+          return '<div class="review-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><div class="review-stars">' + '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars) + '</div><span class="tag-dark">' + lbl + '</span></div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><strong style="font-size:0.84rem;">' + TSK.esc(r.buyer || 'Pembeli') + '</strong><span style="font-family:var(--mono); font-size:0.62rem; font-weight:800; color:var(--orange);">✓ TERVERIFIKASI</span></div>' +
+            '<p class="review-comment">' + TSK.esc(r.comment) + '</p>' +
+            '<div class="review-meta"><strong>' + TSK.esc(r.title) + '</strong><span>' + TSK.esc(r.time) + '</span></div>' +
+          '</div>';
+        }).join('');
+      }
+      document.getElementById('homeRevChips').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-rf]');
+        if (!b) return;
+        revFilter = b.getAttribute('data-rf');
+        renderReviews();
+      });
+      renderReviews();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riwayat Pembelian — toskystore</title>
+  <link rel="icon" href="assets/logo-icon.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="section">
+    <div class="container" style="max-width:760px;">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Log Transaksi</span>
+          <h1 class="section-title">Riwayat Pembelian</h1>
+        </div>
+        <span class="tag-dark" id="histCount">0 TRANSAKSI</span>
+      </div>
+      <div class="item-stack" id="historyList"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    TSK.initStore(function () {
+      TSK.buildChrome('riwayat');
+      function render() {
+        var hist = TSK.getHistory();
+        var revs = TSK.getReviews();
+        document.getElementById('histCount').textContent = hist.length + ' TRANSAKSI';
+        document.getElementById('historyList').innerHTML = hist.length
+          ? hist.map(function (h, i) {
+              var rev = revs.find(function (r) { return r.orderId === h.id; });
+              var revBlock = rev
+                ? '<div style="border-top:2px dashed var(--ink); padding-top:6px; font-size:0.78rem;"><span class="review-stars">' + '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars) + '</span> <strong>' + rev.stars + '/5</strong> · <strong>' + TSK.esc(rev.buyer) + '</strong> — ' + TSK.esc(rev.comment) + '</div>'
+                : (h.status === 'PAID' ? '<button type="button" class="btn btn-orange btn-sm" data-rev="' + i + '" style="width:100%;">Isi Rating &amp; Komentar (Wajib)</button>' : '');
+              return '<div class="item-card">' +
+                '<div class="item-head"><div><strong>' + TSK.esc(h.title) + '</strong><div style="font-family:var(--mono); font-size:0.7rem; color:var(--muted);">' + TSK.esc(h.id) + ' · ' + TSK.esc(h.type) + ' · ' + TSK.esc(h.time || '') + '</div></div><span class="' + (h.status === 'PAID' ? 'tag-dark' : 'tag-orange') + '">' + TSK.esc(h.status) + '</span></div>' +
+                (h.detail ? '<div style="font-family:var(--mono); font-size:0.75rem; white-space:pre-wrap;">' + TSK.esc(h.detail) + '</div>' : '') +
+                '<div class="item-meta"><span>NOMINAL</span><span>' + TSK.rp(h.amount) + '</span></div>' +
+                revBlock +
+                (h.copyText ? '<button type="button" class="btn btn-white btn-sm" data-copy="' + i + '" style="width:100%;">Salin Data / Bukti</button>' : '') +
+              '</div>';
+            }).join('')
+          : '<div class="item-card" style="text-align:center; color:var(--muted);">Belum ada riwayat pembelian.</div>';
+      }
+      document.getElementById('historyList').addEventListener('click', function (e) {
+        var hist = TSK.getHistory();
+        var cb = e.target.closest('[data-copy]');
+        if (cb) { TSK.copyText(hist[parseInt(cb.getAttribute('data-copy'), 10)].copyText || '', 'Bukti tersalin!'); return; }
+        var rb = e.target.closest('[data-rev]');
+        if (rb) {
+          var h = hist[parseInt(rb.getAttribute('data-rev'), 10)];
+          if (h) TSK.openReviewModal(h.id, h.title, h.productId, render);
+        }
+      });
+      render();
+    });
+  </script>
+</body>
+</html>

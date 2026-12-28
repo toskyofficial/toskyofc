@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Admin — toskystore</title>
+  <link rel="icon" href="assets/logo-icon.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Developer &amp; Pengelola</span>
+          <h1 class="section-title">Panel Admin</h1>
+        </div>
+        <div class="cta-row">
+          <button type="button" class="btn btn-dark btn-sm" id="btnExportJson">Export JSON</button>
+          <a class="btn btn-white btn-sm" href="index.html">← Lihat Toko</a>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <!-- Tambah / Edit Produk -->
+        <div class="card">
+          <strong id="admFormHeading" style="font-size:1.05rem; font-weight:900;">Tambah Produk Baru</strong>
+          <form id="admProdForm" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="hidden" id="admEditId">
+            <div><label class="field-label" for="admName">Nama Produk</label><input id="admName" class="input" required></div>
+            <div><label class="field-label" for="admPrice">Harga Utama (min. Rp 100)</label><input id="admPrice" class="input" type="number" min="100" step="100" required></div>
+
+            <div>
+              <label class="field-label">Kategori Kustom</label>
+              <div class="chip-row" id="admCatChips"></div>
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <input id="admNewCat" class="input" placeholder="Kategori baru, mis. Top Up, Apk..." maxlength="28">
+                <button type="button" class="btn btn-dark btn-sm" id="admAddCatBtn" style="white-space:nowrap;">+ Tambah</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="admPhotoUrl">Foto Produk (URL / Upload)</label>
+              <input id="admPhotoUrl" class="input" placeholder="https://...">
+              <input id="admPhotoFile" type="file" accept="image/*" style="font-size:0.78rem; margin-top:6px;">
+              <img id="admPhotoPrev" class="thumb-preview" alt="Preview" style="display:none;">
+            </div>
+
+            <div><label class="field-label" for="admDesc">Keterangan Produk</label><textarea id="admDesc" class="textarea" required></textarea></div>
+
+            <div>
+              <label class="field-label">Varian Produk (Harga &amp; Stok Kode Asli per Varian)</label>
+              <div style="border:2px solid var(--ink); background:var(--tint); padding:10px; display:flex; flex-direction:column; gap:8px;">
+                <div style="display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,0.7fr); gap:6px;">
+                  <input id="varLabel" class="input" placeholder="50 Token">
+                  <input id="varPrice" class="input" type="number" min="100" step="100" placeholder="5000">
+                  <input id="varQty" class="input" type="number" min="0" step="1" placeholder="Stok">
+                </div>
+                <textarea id="varStocks" class="textarea" placeholder="Kode/barang asli varian ini (1 baris = 1 barang). Kosongkan bila pakai angka jumlah stok."></textarea>
+                <button type="button" class="btn btn-dark btn-sm" id="btnAddVar" style="align-self:flex-start;">+ Tambah Varian</button>
+                <div id="admVarList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+            </div>
+
+            <div><label class="field-label" for="admStocks">Stok Produk Utama (jika tanpa varian)</label><textarea id="admStocks" class="textarea" placeholder="1 baris = 1 barang"></textarea></div>
+            <div class="cta-row">
+              <button type="submit" class="btn btn-orange">Simpan Produk</button>
+              <button type="button" class="btn btn-white" id="admCancelEdit" style="display:none;">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Daftar Produk + Branding + Promo -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card card-tint">
+            <strong style="font-size:1.02rem; font-weight:900;">Pengaturan Tampilan &amp; Branding</strong>
+            <div><label class="field-label" for="bLogo">URL Logo (Header &amp; Favicon)</label><input id="bLogo" class="input"></div>
+            <div><label class="field-label" for="bHero">URL Foto Hero Banner</label><input id="bHero" class="input"></div>
+            <div><label class="field-label" for="bIntro">URL Poster Intro (9:16)</label><input id="bIntro" class="input"></div>
+            <div><label class="field-label" for="bBio">URL Foto Profil Bio</label><input id="bBio" class="input"></div>
+            <button type="button" class="btn btn-orange btn-sm" id="btnSaveBrand">Simpan Branding</button>
+          </div>
+
+          <div class="card card-tint">
+            <div class="p-top">
+              <strong style="font-size:1.02rem; font-weight:900;">Flash Sale &amp; Pengumuman</strong>
+              <button type="button" class="btn btn-dark btn-sm" id="btnTogglePromo">AKTIF</button>
+            </div>
+            <div><label class="field-label" for="prBadge">Label Promo</label><input id="prBadge" class="input"></div>
+            <div><label class="field-label" for="prText">Teks Pengumuman</label><input id="prText" class="input"></div>
+            <button type="button" class="btn btn-orange btn-sm" id="btnSavePromo">Simpan Promo</button>
+          </div>
+
+          <div class="card">
+            <strong style="font-size:1.02rem; font-weight:900;">Harga Panel Pterodactyl &amp; Fee Admin</strong>
+            <div><label class="field-label" for="admFee">Fee Admin (5GB–Unlimited)</label><input id="admFee" class="input" type="number" min="100" step="100"></div>
+            <div id="admPlansWrap" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px;"></div>
+            <button type="button" class="btn btn-orange btn-sm" id="btnSavePlans">Simpan Harga Panel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <strong style="font-size:1.02rem; font-weight:900;">Daftar Produk</strong>
+        <div class="item-stack" id="admProdList"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <strong style="font-size:1.02rem; font-weight:900;">Moderasi Ulasan Pembeli</strong>
+        <div class="item-stack" id="admRevList"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    TSK.initStore(function () {
+      TSK.buildChrome('admin');
+      var selCat = TSK.getCategories()[0] || 'Umum';
+      var admVars = [];
+      var photoData = '';
+
+      function renderCats() {
+        var cats = TSK.getCategories();
+        if (cats.indexOf(selCat) === -1) selCat = cats[0] || 'Umum';
+        document.getElementById('admCatChips').innerHTML = cats.map(function (c) {
+          var del = cats.length > 1 ? ' <span data-del-cat="' + TSK.esc(c) + '" style="margin-left:5px; font-weight:900;">×</span>' : '';
+          return '<button type="button" class="chip" data-acat="' + TSK.esc(c) + '" aria-pressed="' + (c === selCat ? 'true' : 'false') + '">' + TSK.esc(c) + del + '</button>';
+        }).join('');
+      }
+      function renderVars() {
+        document.getElementById('admVarList').innerHTML = admVars.length
+          ? admVars.map(function (v, i) {
+              return '<div class="adm-var-item"><div><strong>' + TSK.esc(v.label) + '</strong> · ' + TSK.rp(v.price) + ' · Stok ' + (v.stocks || []).length + '</div>' +
+                '<button type="button" class="btn btn-white btn-sm" data-del-var="' + i + '" style="padding:2px 8px;">×</button></div>';
+            }).join('')
+          : '<span style="font-size:0.74rem; color:var(--muted);">Belum ada varian.</span>';
+      }
+      function renderBrandAndPromo() {
+        var b = TSK.getBranding();
+        document.getElementById('bLogo').value = b.logoUrl || '';
+        document.getElementById('bHero').value = b.heroBannerUrl || '';
+        document.getElementById('bIntro').value = b.introPosterUrl || '';
+        document.getElementById('bBio').value = b.bioAvatarUrl || '';
+        var pr = TSK.getPromo();
+        document.getElementById('prBadge').value = pr.badge || '';
+        document.getElementById('prText').value = pr.text || '';
+        document.getElementById('btnTogglePromo').textContent = pr.active ? 'AKTIF' : 'NONAKTIF';
+      }
+      function renderPlans() {
+        document.getElementById('admFee').value = TSK.getFee();
+        document.getElementById('admPlansWrap').innerHTML = TSK.getPlans().map(function (pl) {
+          return '<div><label class="field-label">' + TSK.esc(pl.label) + '</label><input class="input" data-plan-price="' + pl.id + '" type="number" min="100" step="100" value="' + pl.price + '"></div>';
+        }).join('');
+      }
+      function renderProds() {
+        document.getElementById('admProdList').innerHTML = TSK.getProducts().map(function (p) {
+          return '<div class="item-card"><div class="item-head"><div><strong>' + TSK.esc(p.name) + '</strong><div style="font-family:var(--mono); font-size:0.72rem; color:var(--muted);">' + TSK.esc(p.cat) + ' · ' + TSK.rp(TSK.getMinPrice(p)) + ' · Stok ' + TSK.getTotalStock(p) + (TSK.hasVariants(p) ? ' (' + p.variants.length + ' varian)' : '') + '</div></div>' +
+            '<div style="display:flex; gap:6px;"><button type="button" class="btn btn-white btn-sm" data-edit="' + TSK.esc(p.id) + '">Edit</button><button type="button" class="btn btn-danger btn-sm" data-del="' + TSK.esc(p.id) + '">Hapus</button></div></div></div>';
+        }).join('');
+      }
+      function renderReviews() {
+        var list = TSK.getReviews();
+        document.getElementById('admRevList').innerHTML = list.length
+          ? list.map(function (r, i) {
+              return '<div class="item-card"><div class="item-head"><div><span class="review-stars">' + '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars) + '</span> <strong>' + TSK.esc(r.buyer) + '</strong><div style="font-family:var(--mono); font-size:0.7rem; color:var(--muted);">' + TSK.esc(r.title) + ' · ' + TSK.esc(r.time) + '</div></div>' +
+                '<button type="button" class="btn btn-white btn-sm" data-del-rev="' + i + '">Hapus</button></div><div>' + TSK.esc(r.comment) + '</div></div>';
+            }).join('')
+          : '<div class="item-card" style="text-align:center; color:var(--muted);">Belum ada ulasan.</div>';
+      }
+
+      // Events
+      document.getElementById('admAddCatBtn').addEventListener('click', function () {
+        var val = document.getElementById('admNewCat').value.trim();
+        if (!val) return;
+        var cats = TSK.getCategories();
+        if (cats.indexOf(val) === -1) cats.push(val);
+        TSK.lsSet(TSK.KEYS.categories, cats);
+        selCat = val;
+        document.getElementById('admNewCat').value = '';
+        renderCats();
+        TSK.toast('Kategori ditambahkan');
+      });
+      document.getElementById('admCatChips').addEventListener('click', function (e) {
+        var dc = e.target.closest('[data-del-cat]');
+        if (dc) {
+          var target = dc.getAttribute('data-del-cat');
+          var cats = TSK.getCategories().filter(function (c) { return c !== target; });
+          if (cats.length) { TSK.lsSet(TSK.KEYS.categories, cats); renderCats(); TSK.toast('Kategori dihapus'); }
+          return;
+        }
+        var b = e.target.closest('[data-acat]');
+        if (b) { selCat = b.getAttribute('data-acat'); renderCats(); }
+      });
+
+      document.getElementById('admPhotoFile').addEventListener('change', function () {
+        var f = this.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          photoData = r.result;
+          var prev = document.getElementById('admPhotoPrev');
+          prev.src = photoData; prev.style.display = 'block';
+        };
+        r.readAsDataURL(f);
+      });
+
+      document.getElementById('btnAddVar').addEventListener('click', function () {
+        var lbl = document.getElementById('varLabel').value.trim();
+        var pr = Math.max(100, parseInt(document.getElementById('varPrice').value, 10) || 0);
+        var qty = Math.max(0, parseInt(document.getElementById('varQty').value, 10) || 0);
+        if (!lbl || !pr) { TSK.toast('Isi nama varian & harga min. Rp 100'); return; }
+        var lines = document.getElementById('varStocks').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (!lines.length && qty > 0) {
+          var pfx = lbl.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 6) || 'ITEM';
+          for (var i = 1; i <= qty; i++) lines.push(pfx + '-' + String(i).padStart(2, '0'));
+        }
+        admVars.push({ id: 'v-' + Date.now(), label: lbl, price: pr, stocks: lines });
+        document.getElementById('varLabel').value = '';
+        document.getElementById('varPrice').value = '';
+        document.getElementById('varQty').value = '';
+        document.getElementById('varStocks').value = '';
+        renderVars();
+      });
+
+      document.getElementById('admProdForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var prods = TSK.getProducts();
+        var id = document.getElementById('admEditId').value;
+        var price = Math.max(100, parseInt(document.getElementById('admPrice').value, 10) || 100);
+        if (admVars.length) price = Math.min.apply(null, admVars.map(function (v) { return v.price; }));
+        var item = {
+          id: id || ('p-' + Date.now()),
+          cat: selCat,
+          name: document.getElementById('admName').value.trim(),
+          price: price,
+          old: 0,
+          desc: document.getElementById('admDesc').value.trim(),
+          photo: photoData || document.getElementById('admPhotoUrl').value.trim(),
+          stocks: document.getElementById('admStocks').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean),
+          variants: admVars.slice()
+        };
+        if (id) {
+          var idx = prods.findIndex(function (x) { return x.id === id; });
+          if (idx !== -1) prods[idx] = item;
+        } else prods.unshift(item);
+        TSK.lsSet(TSK.KEYS.products, prods);
+        this.reset(); admVars = []; photoData = '';
+        document.getElementById('admEditId').value = '';
+        document.getElementById('admPhotoPrev').style.display = 'none';
+        document.getElementById('admFormHeading').textContent = 'Tambah Produk Baru';
+        document.getElementById('admCancelEdit').style.display = 'none';
+        renderVars(); renderProds();
+        TSK.toast('Produk disimpan!');
+      });
+
+      document.getElementById('btnSaveBrand').addEventListener('click', function () {
+        TSK.lsSet(TSK.KEYS.branding, {
+          storeName: 'toskystore',
+          logoUrl: document.getElementById('bLogo').value.trim() || 'assets/logo-icon.jpg',
+          heroBannerUrl: document.getElementById('bHero').value.trim() || 'assets/hero-banner.jpg',
+          introPosterUrl: document.getElementById('bIntro').value.trim() || 'assets/intro-poster.jpg',
+          bioAvatarUrl: document.getElementById('bBio').value.trim() || 'assets/logo-avatar.jpg'
+        });
+        TSK.applyBranding();
+        TSK.toast('Branding disimpan!');
+      });
+      document.getElementById('btnTogglePromo').addEventListener('click', function () {
+        var pr = TSK.getPromo(); pr.active = !pr.active;
+        TSK.lsSet(TSK.KEYS.promo, pr); renderBrandAndPromo();
+      });
+      document.getElementById('btnSavePromo').addEventListener('click', function () {
+        var pr = TSK.getPromo();
+        pr.badge = document.getElementById('prBadge').value.trim() || 'FLASH SALE';
+        pr.text = document.getElementById('prText').value.trim();
+        TSK.lsSet(TSK.KEYS.promo, pr);
+        TSK.toast('Promo disimpan!');
+      });
+      document.getElementById('btnSavePlans').addEventListener('click', function () {
+        TSK.lsSet(TSK.KEYS.fee, Math.max(100, parseInt(document.getElementById('admFee').value, 10) || 100));
+        var plans = TSK.getPlans().map(function (pl) {
+          var inp = document.querySelector('[data-plan-price="' + pl.id + '"]');
+          pl.price = Math.max(100, parseInt(inp.value, 10) || 100);
+          return pl;
+        });
+        TSK.lsSet(TSK.KEYS.plans, plans);
+        TSK.toast('Harga panel disimpan!');
+      });
+      document.getElementById('btnExportJson').addEventListener('click', function () {
+        var payload = {
+          exported_at: new Date().toISOString(),
+          branding: TSK.getBranding(),
+          promo: TSK.getPromo(),
+          categories: TSK.getCategories(),
+          panelFee: TSK.getFee(),
+          plans: TSK.getPlans(),
+          products: TSK.getProducts()
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = 'toskystore-backup.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        TSK.toast('Backup JSON diunduh!');
+      });
+
+      document.addEventListener('click', function (e) {
+        var dv = e.target.closest('[data-del-var]');
+        if (dv) { admVars.splice(parseInt(dv.getAttribute('data-del-var'), 10), 1); renderVars(); return; }
+        var ed = e.target.closest('[data-edit]');
+        if (ed) {
+          var p = TSK.getProducts().find(function (x) { return x.id === ed.getAttribute('data-edit'); });
+          if (!p) return;
+          document.getElementById('admEditId').value = p.id;
+          document.getElementById('admName').value = p.name;
+          document.getElementById('admPrice').value = p.price;
+          document.getElementById('admDesc').value = p.desc;
+          document.getElementById('admPhotoUrl').value = p.photo || '';
+          document.getElementById('admStocks').value = (p.stocks || []).join('\n');
+          selCat = p.cat; admVars = (p.variants || []).slice();
+          document.getElementById('admFormHeading').textContent = 'Edit Produk';
+          document.getElementById('admCancelEdit').style.display = 'inline-flex';
+          renderCats(); renderVars(); window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        var dl = e.target.closest('[data-del]');
+        if (dl) {
+          var id = dl.getAttribute('data-del');
+          TSK.lsSet(TSK.KEYS.products, TSK.getProducts().filter(function (x) { return x.id !== id; }));
+          renderProds(); TSK.toast('Produk dihapus'); return;
+        }
+        var dr = e.target.closest('[data-del-rev]');
+        if (dr) {
+          var revs = TSK.getReviews(); revs.splice(parseInt(dr.getAttribute('data-del-rev'), 10), 1);
+          TSK.lsSet(TSK.KEYS.reviews, revs); renderReviews(); TSK.toast('Ulasan dihapus');
+        }
+      });
+
+      document.getElementById('admCancelEdit').addEventListener('click', function () {
+        document.getElementById('admProdForm').reset(); admVars = []; photoData = '';
+        document.getElementById('admEditId').value = '';
+        document.getElementById('admFormHeading').textContent = 'Tambah Produk Baru';
+        this.style.display = 'none'; renderVars();
+      });
+
+      renderCats(); renderVars(); renderBrandAndPromo(); renderPlans(); renderProds(); renderReviews();
+    });
+  </script>
+</body>
+</html>

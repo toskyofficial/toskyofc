@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akun &amp; Login — toskystore</title>
+  <link rel="icon" href="assets/logo-icon.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="section">
+    <div class="container" style="max-width:460px;">
+      <div class="card" id="loggedOutCard">
+        <span class="tag-orange" style="align-self:flex-start;">AKUN PEMBELI</span>
+        <h1 class="section-title">Masuk / Daftar</h1>
+        <p class="p-desc">Masuk dengan akunmu agar riwayat pembelian, daftar server, dan wishlist tersimpan aman.</p>
+        <form id="authForm" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label class="field-label" for="authName">Nama Lengkap</label>
+            <input id="authName" class="input" placeholder="Mis. Budi / Raka" required maxlength="32">
+          </div>
+          <div>
+            <label class="field-label" for="authEmail">Email</label>
+            <input id="authEmail" class="input" type="email" placeholder="nama@email.com" required>
+          </div>
+          <div>
+            <label class="field-label" for="authPass">Password</label>
+            <input id="authPass" class="input" type="password" placeholder="Minimal 6 karakter" minlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-orange" style="width:100%;">Masuk / Simpan Akun</button>
+        </form>
+      </div>
+
+      <div class="card" id="loggedInCard" style="display:none;">
+        <span class="tag-dark" style="align-self:flex-start;">TERHUBUNG</span>
+        <h1 class="section-title" id="profName">Akun</h1>
+        <p class="p-desc" id="profEmail"></p>
+        <div class="tag-orange" id="profRole" style="align-self:flex-start;">ROLE: MEMBER</div>
+        <div class="cta-row" style="margin-top:8px;">
+          <a class="btn btn-dark btn-sm" href="riwayat.html">Riwayat Pembelian</a>
+          <a class="btn btn-white btn-sm" href="panel.html">Panel Saya</a>
+          <button type="button" class="btn btn-danger btn-sm" id="logoutBtn">Keluar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi bawah"></nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script>
+    TSK.initStore(function () {
+      TSK.buildChrome('login');
+      function render() {
+        var sess = TSK.getSession();
+        if (sess) {
+          document.getElementById('loggedOutCard').style.display = 'none';
+          document.getElementById('loggedInCard').style.display = 'flex';
+          document.getElementById('profName').textContent = sess.name;
+          document.getElementById('profEmail').textContent = sess.email;
+          document.getElementById('profRole').textContent = 'ROLE: ' + String(sess.role || 'member').toUpperCase();
+        } else {
+          document.getElementById('loggedOutCard').style.display = 'flex';
+          document.getElementById('loggedInCard').style.display = 'none';
+        }
+      }
+      document.getElementById('authForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('authName').value.trim();
+        var email = document.getElementById('authEmail').value.trim();
+        // Catatan produksi: hubungkan dengan supabase.auth.signInWithPassword / signUp
+        // menggunakan window.TOSKY_CONFIG.supabaseUrl & supabaseAnonKey.
+        TSK.lsSet(TSK.KEYS.session, { name: name, email: email, role: 'member' });
+        TSK.buildChrome('login');
+        TSK.toast('Berhasil masuk sebagai ' + name);
+        render();
+      });
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        localStorage.removeItem(TSK.KEYS.session);
+        TSK.buildChrome('login');
+        TSK.toast('Berhasil keluar');
+        render();
+      });
+      render();
+    });
+  </script>
+</body>
+</html>
