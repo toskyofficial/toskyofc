@@ -209,23 +209,29 @@
     applyBranding();
   }
 
-  // Hidden Admin Trigger: Tap logo 5x fast or Ctrl+Shift+A
+  // Hidden Admin Trigger: Tap logo 5x fast (no accidental refresh!) or Ctrl+Shift+A
   function bindSecretAdmin() {
     var logo = document.getElementById('secretLogoTrigger');
     var taps = 0;
-    var timer = null;
+    var resetTimer = null;
+    var navTimer = null;
     if (logo) {
       logo.addEventListener('click', function (e) {
+        e.preventDefault();
         taps++;
-        clearTimeout(timer);
+        clearTimeout(resetTimer);
+        clearTimeout(navTimer);
         if (taps >= 5) {
-          e.preventDefault();
           taps = 0;
           window.location.href = 'admin.html';
           return;
         }
-        if (taps > 1) e.preventDefault();
-        timer = setTimeout(function () { taps = 0; }, 1200);
+        if (taps === 1) {
+          navTimer = setTimeout(function () {
+            if (taps === 1) window.location.href = 'index.html';
+          }, 360);
+        }
+        resetTimer = setTimeout(function () { taps = 0; }, 1500);
       });
     }
     if (!bindSecretAdmin._bound) {
