@@ -3,8 +3,8 @@
 window.TOSKY_CONFIG = {
   storeName: 'toskystore',
   waNumber: '6283819768092',
-  telegram: 'https://t.me/toskyofc',
-  tiktok: 'https://www.tiktok.com/@toskyofc',
+  telegram: 'https://t.me/toskyofficiall',
+  tiktok: 'https://www.tiktok.com/@presettosky',
   waChannel: 'https://whatsapp.com/channel/0029Vb9we7oDTkJy8NhxRh0D',
   waGroupStore: 'https://chat.whatsapp.com/LkQMQdOsijT7twZRCSAkZk?s=cl&p=a&iam=2',
   waGroupFamily: 'https://chat.whatsapp.com/FG1cPi8iFXJADqAmYbYpEQ?s=cl&p=a&iam=2',
